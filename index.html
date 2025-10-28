@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LED Scroller</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .app-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .app-icon {
+            width: 20px;
+            height: 20px;
+            background: #ff4444;
+            border-radius: 3px;
+        }
+        
+        .led-display {
+            width: 100%;
+            height: 120px;
+            background: #000;
+            border: 2px solid #333;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .led-text {
+            font-family: Arial, sans-serif;
+            font-size: 54px;
+            color: #00ff00;
+            white-space: nowrap;
+            animation: scroll-left 10s linear infinite;
+        }
+        
+        @keyframes scroll-left {
+            0% {
+                transform: translateX(100%);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+        
+        .text-input {
+            width: 100%;
+            padding: 15px;
+            background: #333;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+        
+        .settings-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .control-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+        }
+        
+        .control-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .icon-orange {
+            background: #ff8800;
+        }
+        
+        .icon-green {
+            background: #00ff00;
+        }
+        
+        .icon-yellow {
+            background: #ffff00;
+        }
+        
+        .icon-blue {
+            background: #0088ff;
+        }
+        
+        .icon-red {
+            background: #ff4444;
+        }
+        
+        .direction-controls {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .direction-btn {
+            width: 40px;
+            height: 40px;
+            background: #333;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .direction-btn.active {
+            background: #ff4444;
+        }
+        
+        .slider {
+            width: 120px;
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #ff4444;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #333;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .toggle-switch.active {
+            background: #ff4444;
+        }
+        
+        .toggle-handle {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        
+        .toggle-switch.active .toggle-handle {
+            transform: translateX(30px);
+        }
+        
+        .toggle-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        .font-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .font-btn {
+            width: 40px;
+            height: 40px;
+            background: #333;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        
+        .color-input {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn-start {
+            width: 100%;
+            padding: 20px;
+            background: #ff4444;
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-start:hover {
+            background: #ff6666;
+        }
+        /* Mode plein écran */
+        
+        .fullscreen-mode {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            cursor: pointer;
+        }
+        
+        .fullscreen-text {
+            font-family: Arial, sans-serif;
+            font-size: 96px;
+            color: #00ff00;
+            white-space: nowrap;
+            animation: scroll-left-fullscreen 8s linear infinite;
+        }
+        
+        @keyframes scroll-left-fullscreen {
+            0% {
+                transform: translateX(100vw);
+            }
+            100% {
+                transform: translateX(-100vw);
+            }
+        }
+        /* Formes géométriques en arrière-plan */
+        
+        .settings-section::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(45deg, rgba(255, 68, 68, 0.1), rgba(0, 255, 0, 0.1));
+            border-radius: 50%;
+            z-index: -1;
+        }
+        
+        .settings-section::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: -30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, rgba(0, 136, 255, 0.1), rgba(255, 136, 0, 0.1));
+            transform: rotate(45deg);
+            z-index: -1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Barre de statut -->
+        <div class="status-bar">
+            <div class="app-title">
+                <div class="app-icon"></div>
+                <span>LED Scroller</span>
+            </div>
+        </div>
+
+        <!-- Affichage LED -->
+        <div class="led-display">
+            <div class="led-text" id="ledText">SARA LANDRY</div>
+        </div>
+
+        <!-- Champ de saisie -->
+        <input type="text" class="text-input" id="textInput" value="SARA LANDRY" placeholder="Entrez votre texte...">
+
+        <!-- Paramètres de défilement -->
+        <div class="settings-section">
+            <h3 class="section-title">Paramètres de défilement</h3>
+
+            <!-- Sens de défilement -->
+            <div class="control-group">
+                <div class="control-label">
+                    <div class="control-icon icon-orange">↑</div>
+                    <span>Sens de défilement</span>
+                </div>
+                <div class="direction-controls">
+                    <button class="direction-btn active" data-direction="left">←</button>
+                    <button class="direction-btn" data-direction="pause">||</button>
+                    <button class="direction-btn" data-direction="right">→</button>
+                </div>
+            </div>
+
+            <!-- Vitesse de défilement -->
+            <div class="control-group">
+                <div class="control-label">
+                    <div class="control-icon icon-orange">⚡</div>
+                    <span>Vitesse de défilement</span>
+                </div>
+                <input type="range" class="slider" id="speedSlider" min="1" max="10" value="3">
+            </div>
+
+            <!-- Clignotement -->
+            <div class="control-group">
+                <div class="control-label">
+                    <div class="control-icon icon-orange">💡</div>
+                    <span>Cligner</span>
+                </div>
+                <div>
+                    <div class="toggle-switch" id="blinkToggle">
+                        <div class="toggle-handle"></div>
+                    </div>
+                    <div class="toggle-labels">
+                        <span>De</span>
+                        <span>Sur</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fréquence de clignotement -->
+            <div class="control-group">
+                <div class="control-label">
+                    <div class="control-icon icon-green">〰</div>
+                    <span>Fréquence de clignotement</span>
+                </div>
+                <input type="range" class="slider" id="blinkFreqSlider" min="1" max="10" value="5">
+            </div>
+
+            <!-- Garder l'écran allumé -->
+            <div class="control-group">
+                <div class="control-label">
+                    <div class="control-icon icon-yellow">☀</div>
+                    <span>Gardez l'écran allumé</span>
+                </div>
+                <div>
+                    <div class="toggle-switch active" id="keepScreenOnToggle">
+                        <div class="toggle-handle"></div>
+                    </div>
+                    <div class="toggle-labels">
+                        <span>De</span>
+                        <span>Sur</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Paramètres de police -->
+        <div class="settings-section">
+            <h3 class="section-title">Paramètres de police</h3>
+
+            <!-- Taille de police -->
+            <div class="control-group">
+                <div class="control-label">
+                    <div class="control-icon icon-red">A</div>
+                    <span>Taille de police</span>
+                </div>
+                <div class="font-controls">
+                    <button class="font-btn" id="decreaseFont">-</button>
+                    <span id="fontSizeDisplay">30</span>
+                    <button class="font-btn" id="increaseFont">+</button>
+                </div>
+            </div>
+
+            <!-- Couleur de police -->
+            <div class="control-group">
+                <div class="control-label">
+                    <div class="control-icon icon-blue">A</div>
+                    <span>Couleur de police</span>
+                </div>
+                <input type="color" class="color-input" id="fontColorPicker" value="#00ff00">
+            </div>
+
+            <!-- Couleur d'arrière-plan -->
+            <div class="control-group">
+                <div class="control-label">
+                    <div class="control-icon icon-blue">■</div>
+                    <span>Couleur d'arrière-plan</span>
+                </div>
+                <input type="color" class="color-input" id="backgroundColorPicker" value="#000000">
+            </div>
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="action-buttons">
+            <button class="btn-start" id="startBtn">DÉBUT</button>
+        </div>
+    </div>
+
+    <!-- Mode plein écran -->
+    <div class="fullscreen-mode" id="fullscreenMode">
+        <div class="fullscreen-text" id="fullscreenText">SARA LANDRY</div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentDirection = 'left';
+        let currentSpeed = 3;
+        let isBlinking = false;
+        let blinkFrequency = 5;
+        let fontSize = 30;
+        let fontColor = '#00ff00';
+        let backgroundColor = '#000000';
+
+        // Éléments DOM
+        const textInput = document.getElementById('textInput');
+        const ledText = document.getElementById('ledText');
+        const fullscreenMode = document.getElementById('fullscreenMode');
+        const fullscreenText = document.getElementById('fullscreenText');
+        const startBtn = document.getElementById('startBtn');
+
+        // Contrôles de direction
+        const directionBtns = document.querySelectorAll('.direction-btn');
+        directionBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                directionBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentDirection = btn.dataset.direction;
+                updateAnimation();
+            });
+        });
+
+        // Contrôle de vitesse
+        const speedSlider = document.getElementById('speedSlider');
+        speedSlider.addEventListener('input', (e) => {
+            currentSpeed = parseInt(e.target.value);
+            updateAnimation();
+        });
+
+        // Toggle clignotement
+        const blinkToggle = document.getElementById('blinkToggle');
+        blinkToggle.addEventListener('click', () => {
+            isBlinking = !isBlinking;
+            blinkToggle.classList.toggle('active');
+            updateAnimation();
+        });
+
+        // Fréquence de clignotement
+        const blinkFreqSlider = document.getElementById('blinkFreqSlider');
+        blinkFreqSlider.addEventListener('input', (e) => {
+            blinkFrequency = parseInt(e.target.value);
+            updateAnimation();
+        });
+
+        // Toggle garder écran allumé
+        const keepScreenOnToggle = document.getElementById('keepScreenOnToggle');
+        keepScreenOnToggle.addEventListener('click', () => {
+            keepScreenOnToggle.classList.toggle('active');
+        });
+
+        // Contrôles de taille de police
+        const decreaseFont = document.getElementById('decreaseFont');
+        const increaseFont = document.getElementById('increaseFont');
+        const fontSizeDisplay = document.getElementById('fontSizeDisplay');
+
+        decreaseFont.addEventListener('click', () => {
+            fontSize = Math.max(30, fontSize - 2);
+            fontSizeDisplay.textContent = fontSize;
+            updateDisplay();
+        });
+
+        increaseFont.addEventListener('click', () => {
+            fontSize = Math.min(66, fontSize + 2);
+            fontSizeDisplay.textContent = fontSize;
+            updateDisplay();
+        });
+
+        // Sélecteurs de couleur
+        const fontColorPicker = document.getElementById('fontColorPicker');
+        const backgroundColorPicker = document.getElementById('backgroundColorPicker');
+
+        fontColorPicker.addEventListener('change', (e) => {
+            fontColor = e.target.value;
+            updateDisplay();
+        });
+
+        backgroundColorPicker.addEventListener('change', (e) => {
+            backgroundColor = e.target.value;
+            updateDisplay();
+        });
+
+        // Champ de saisie
+        textInput.addEventListener('input', (e) => {
+            updateDisplay();
+        });
+
+        // Bouton DÉBUT
+        startBtn.addEventListener('click', () => {
+            fullscreenMode.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        });
+
+        // Clic sur le mode plein écran pour revenir
+        fullscreenMode.addEventListener('click', () => {
+            fullscreenMode.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        });
+
+        // Fonction de mise à jour de l'affichage
+        function updateDisplay() {
+            const text = textInput.value || 'SARA LANDRY';
+            ledText.textContent = text;
+            fullscreenText.textContent = text;
+
+            ledText.style.fontSize = fontSize + 'px';
+            ledText.style.color = fontColor;
+            document.querySelector('.led-display').style.backgroundColor = backgroundColor;
+
+            fullscreenText.style.fontSize = (fontSize * 1.8) + 'px';
+            fullscreenText.style.color = fontColor;
+            fullscreenMode.style.backgroundColor = backgroundColor;
+        }
+
+        // Fonction de mise à jour de l'animation
+        function updateAnimation() {
+            const duration = Math.max(2, 12 - currentSpeed);
+
+            if (currentDirection === 'pause') {
+                ledText.style.animation = 'none';
+                fullscreenText.style.animation = 'none';
+            } else {
+                const animationName = currentDirection === 'left' ? 'scroll-left' : 'scroll-right';
+                const fullscreenAnimationName = currentDirection === 'left' ? 'scroll-left-fullscreen' : 'scroll-right-fullscreen';
+
+                ledText.style.animation = `${animationName} ${duration}s linear infinite`;
+                fullscreenText.style.animation = `${fullscreenAnimationName} ${duration * 0.8}s linear infinite`;
+            }
+
+            // Gestion du clignotement
+            if (isBlinking) {
+                const blinkDuration = Math.max(0.5, 2 - (blinkFrequency / 10));
+                ledText.style.animation += `, blink ${blinkDuration}s infinite`;
+                fullscreenText.style.animation += `, blink ${blinkDuration}s infinite`;
+            }
+        }
+
+        // Animation de clignotement
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes blink {
+                0%, 50% { opacity: 1; }
+                51%, 100% { opacity: 0; }
+            }
+            @keyframes scroll-right {
+                0% { transform: translateX(-100%); }
+                100% { transform: translateX(100%); }
+            }
+            @keyframes scroll-right-fullscreen {
+                0% { transform: translateX(-100vw); }
+                100% { transform: translateX(100vw); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialisation
+        updateDisplay();
+        updateAnimation();
+    </script>
+</body>
+
+</html>
